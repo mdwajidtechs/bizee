@@ -1,0 +1,421 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Loading Business...</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:#050816;
+    color:#fff;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+    radial-gradient(circle at top left,#00e5ff33,transparent 30%),
+    radial-gradient(circle at bottom right,#7c3aed33,transparent 30%);
+    z-index:-1;
+}
+
+.loading{
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:22px;
+}
+
+.hero{
+    min-height:100vh;
+    background-size:cover;
+    background-position:center;
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+}
+
+.hero::before{
+    content:'';
+    position:absolute;
+    inset:0;
+    background:rgba(0,0,0,.75);
+    backdrop-filter:blur(4px);
+}
+
+.hero-content{
+    position:relative;
+    z-index:2;
+    width:90%;
+    max-width:900px;
+}
+
+.logo{
+    width:140px;
+    height:140px;
+    object-fit:cover;
+    border-radius:50%;
+    border:3px solid #00e5ff;
+    box-shadow:0 0 30px #00e5ff;
+    margin-bottom:20px;
+}
+
+.hero h1{
+    font-size:55px;
+    margin-bottom:15px;
+    color:#00e5ff;
+}
+
+.hero p{
+    font-size:18px;
+    line-height:1.8;
+    opacity:.9;
+}
+
+.btn{
+    display:inline-block;
+    margin-top:25px;
+    padding:14px 32px;
+    border-radius:50px;
+    text-decoration:none;
+    color:#000;
+    background:#00e5ff;
+    font-weight:700;
+    box-shadow:0 0 25px #00e5ff;
+}
+
+.section{
+    padding:80px 20px;
+    width:90%;
+    max-width:1200px;
+    margin:auto;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:40px;
+}
+
+.section-title h2{
+    color:#00e5ff;
+    font-size:40px;
+}
+
+.about-box{
+    background:#0f172a;
+    border:1px solid #1e293b;
+    border-radius:20px;
+    padding:30px;
+    line-height:1.8;
+}
+
+.address{
+    margin-top:25px;
+}
+
+.info-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+    margin-top:35px;
+}
+
+.info-card{
+    background:#0f172a;
+    padding:25px;
+    border-radius:20px;
+    text-align:center;
+    border:1px solid #1e293b;
+}
+
+.icon{
+    font-size:28px;
+    margin-bottom:10px;
+}
+
+.gallery{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+    gap:20px;
+}
+
+.gallery img{
+    width:100%;
+    height:250px;
+    object-fit:cover;
+    border-radius:18px;
+    transition:.4s;
+}
+
+.gallery img:hover{
+    transform:scale(1.05);
+}
+
+.contact{
+    text-align:center;
+    padding:80px 20px;
+    background:#08101f;
+}
+
+.contact h2{
+    color:#00e5ff;
+    margin-bottom:15px;
+}
+
+.contact p{
+    margin-bottom:10px;
+}
+
+.whatsapp{
+    position:fixed;
+    right:25px;
+    bottom:25px;
+    width:65px;
+    height:65px;
+    border-radius:50%;
+    background:#25D366;
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:32px;
+    text-decoration:none;
+    z-index:999;
+}
+
+footer{
+    text-align:center;
+    padding:25px;
+    background:#020617;
+}
+
+footer a{
+    color:#fff;
+    text-decoration:none;
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+    <div class="loading">Loading Business...</div>
+</div>
+
+<script>
+
+const slug =
+new URLSearchParams(window.location.search)
+.get("slug") || "wajidtechs-com";
+
+const API_URL =
+`https://deals.wajidtechs.com/bizbox/api?slug=${slug}`;
+
+const BASE_URL =
+"https://deals.wajidtechs.com/";
+
+fetch(API_URL)
+.then(res => res.json())
+.then(response => {
+
+    if(!response.status || !response.data){
+        throw new Error("Business not found");
+    }
+
+    const business = response.data;
+
+    document.title =
+    business.business_name || "Business";
+
+    let logo = business.logo
+        ? (business.logo.startsWith('http')
+            ? business.logo
+            : BASE_URL + business.logo)
+        : '';
+
+    let heroImage = business.image1
+        ? (business.image1.startsWith('http')
+            ? business.image1
+            : BASE_URL + business.image1)
+        : '';
+
+    let galleryHtml = '';
+
+    for(let i=1;i<=5;i++){
+
+        let img = business['image'+i];
+
+        if(img){
+
+            let url = img.startsWith('http')
+                ? img
+                : BASE_URL + img;
+
+            galleryHtml +=
+            `<img src="${url}" alt="">`;
+        }
+    }
+
+    let whatsappNumber = '';
+
+    if(business.mobile){
+
+        whatsappNumber =
+        business.mobile.replace(/\D/g,'');
+
+        if(whatsappNumber.startsWith('0')){
+            whatsappNumber =
+            whatsappNumber.substring(1);
+        }
+
+        if(whatsappNumber.length===10){
+            whatsappNumber =
+            '91'+whatsappNumber;
+        }
+    }
+
+    document.getElementById('app').innerHTML = `
+    <section class="hero"
+    style="background-image:url('${heroImage}')">
+
+        <div class="hero-content">
+
+            ${logo ?
+            `<img src="${logo}" class="logo">`
+            : ''}
+
+            <h1>${business.business_name||''}</h1>
+
+            <p>${business.description||''}</p>
+
+            ${business.mobile ?
+            `<a href="tel:${business.mobile}"
+            class="btn">Call Now</a>`
+            : ''}
+
+        </div>
+
+    </section>
+
+    <section class="section">
+
+        <div class="section-title">
+            <h2>About Us</h2>
+        </div>
+
+        <div class="about-box">
+
+            <p>${business.description||''}</p>
+
+            ${business.address ?
+            `<div class="address">
+            <strong>Address</strong><br><br>
+            ${business.address}
+            </div>`
+            : ''}
+
+        </div>
+
+        <div class="info-grid">
+
+            ${business.mobile ?
+            `<div class="info-card">
+            <div class="icon">📞</div>
+            ${business.mobile}
+            </div>`:''}
+
+            ${business.email ?
+            `<div class="info-card">
+            <div class="icon">📧</div>
+            ${business.email}
+            </div>`:''}
+
+            ${business.location ?
+            `<div class="info-card">
+            <div class="icon">📍</div>
+            ${business.location}
+            </div>`:''}
+
+        </div>
+
+    </section>
+
+    ${galleryHtml ?
+    `<section class="section">
+
+        <div class="section-title">
+            <h2>Gallery</h2>
+        </div>
+
+        <div class="gallery">
+            ${galleryHtml}
+        </div>
+
+    </section>`
+    : ''}
+
+    <section class="contact">
+
+        <h2>Contact</h2>
+
+        ${business.mobile ?
+        `<p>${business.mobile}</p>`:''}
+
+        ${business.email ?
+        `<p>${business.email}</p>`:''}
+
+    </section>
+
+    ${whatsappNumber ?
+    `<a
+    class="whatsapp"
+    target="_blank"
+    href="https://wa.me/${whatsappNumber}?text=Hi%20I%20have%20a%20query%20about%20your%20business">
+    💬
+    </a>`
+    : ''}
+
+    <footer>
+        © ${new Date().getFullYear()}
+        ${business.business_name||''}
+        <br><br>
+        Powered by
+        <a href="https://wajidtechs.com"
+        target="_blank">
+        wajidtechs.com
+        </a>
+    </footer>
+    `;
+
+})
+.catch(error=>{
+
+    console.error(error);
+
+    document.getElementById('app').innerHTML=
+    '<div class="loading">Failed to load business.</div>';
+
+});
+
+</script>
+
+</body>
+</html>
+```
